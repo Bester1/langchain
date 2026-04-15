@@ -207,10 +207,11 @@ async def test_inmemory_get_by_ids() -> None:
 
 
 async def test_inmemory_call_embeddings_async() -> None:
+    _fake_emb = DeterministicFakeEmbedding(size=3)
     embeddings_mock = Mock(
-        wraps=DeterministicFakeEmbedding(size=3),
-        aembed_documents=AsyncMock(),
-        aembed_query=AsyncMock(),
+        wraps=_fake_emb,
+        aembed_documents=AsyncMock(side_effect=lambda texts: _fake_emb.embed_documents(list(texts))),
+        aembed_query=AsyncMock(return_value=_fake_emb.embed_query("foo")),
     )
     store = InMemoryVectorStore(embedding=embeddings_mock)
 
